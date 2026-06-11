@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>世界杯竞猜调试面板</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      body {
+        padding: 16px;
+      }
+
+      main {
+        display: grid;
+        gap: 14px;
+        width: min(100%, 820px);
+        margin: 0 auto;
+      }
+
+      pre {
+        overflow: auto;
+        margin: 0;
+        padding: 12px;
+        color: #f7fbff;
+        background: #101828;
+        border-radius: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="panel">
+        <div class="section-title"><div><p>Debug</p><strong>世界杯竞猜调试面板</strong></div><span id="mode">检测中</span></div>
+        <p class="match-note">这个页面只做诊断，不会修改竞猜数据。</p>
+      </section>
+      <section class="panel">
+        <div class="section-title"><div><p>赛果抓取</p><strong>自动 / 手动触发</strong></div></div>
+        <div class="quick-log">
+          <input id="fetchPassword" type="password" placeholder="管理员口令" style="max-width:150px" />
+          <button id="fetchManual" class="primary small" type="button">手动抓取</button>
+          <button id="fetchDryRun" class="primary small" type="button" style="background:var(--blue)">干跑测试</button>
+        </div>
+        <pre id="fetchOutput" style="margin-top:12px; max-height:260px; overflow:auto">加载中...</pre>
+      </section>
+      <section class="panel">
+        <div class="section-title"><div><p>配置</p><strong>APP_CONFIG</strong></div></div>
+        <pre id="config"></pre>
+      </section>
+      <section class="panel">
+        <div class="section-title"><div><p>共享连接</p><strong>API / Supabase</strong></div></div>
+        <pre id="cloud"></pre>
+      </section>
+      <section class="panel">
+        <div class="section-title"><div><p>本地缓存</p><strong>localStorage</strong></div></div>
+        <pre id="local"></pre>
+      </section>
+    </main>
+
+    <script src="./config.js"></script>
+    <script>
+      const STORAGE_KEY = "wc2026-three-player-league-v1";
+      const config = {
+        storageMode: "local",
+        supabaseUrl: "",
+        supabaseAnonKey: "",
+        supabaseTable: "app_state",
+        supabaseRowId: "main",
+        debug: false,
+        ...(window.APP_CONFIG || {})
+      };
+
+      const mask = (value) => {
+        if (!value) return "";
+        return value.length <= 12 ? "***" : `${value.slice(0, 8)}...${value.slice(-4)}`;
+      };
+
+      document.querySelector("#mode").textContent = config.storageMode;
+      document.querySelector("#config").textContent = JSON.stringify({
+        ...config,
+        supabaseAnonKey: mask(config.supabaseAnonKey)
+      }, null, 2);
+
+      const localValue = localStorage.getItem(STORAGE_KEY);
+      document.querySelector("#local").textContent = JSON.stringify({
+        key: STORAGE_KEY,
+        exists: Boolean(localValue),
+        bytes: localValue ? new Blob([localValue]).size : 0,
+        preview: localValue ? JSON.parse(localValue) : null
+      }, null, 2);
+
+      async function checkCloud() {
+        if (config.storageMode === "api") {
+          try {
+            const startedAt = Date.now();
+            const response = await fetch(`${config.apiBaseUrl || ""}/api/health`, { headers: { Accept: "application/json" } });
+            const payload = await response.json();
+            return {
+              ok: response.ok,
+              mode: "api",
+              latencyMs: Date.now() - startedAt,
+              response: payload
+            };
+          } catch (error) {
+            return { ok: false, mode: "api", error: error.message || String(error) };
+          }
+        }
+
+        if (config.storageMode !== "supabase") {
+          return { skipped: true, reason: "当前是 local 模式" };
+        }
+        if (!config.supabaseUrl || !config.supabaseAnonKey) {
+          return { ok: false, error: "缺少 supabaseUrl 或 supabaseAnonKey" };
+        }
+        try {
+          const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+          const supabase = createClient(config.supabaseUrl, config.supabaseAnonKey);
+          const startedAt = Date.now();
+          const { data, error } = await supabase
+            .from(config.supabaseTable)
+            .select("id, updated_at")
+            .eq("id", config.supabaseRowId)
+            .maybeSingle();
+          if (error) throw error;
+          return {
+            ok: true,
+            latencyMs: Date.now() - startedAt,
+            row: data || null
+          };
+        } catch (error) {
+          return { ok: false, error: error.message || String(error) };
+        }
+      }
+
+      checkCloud().then((result) => {
+        document.querySelector("#cloud").textContent = JSON.stringify(result, null, 2);
+      });
+
+      // === 赛果抓取状态 ===
+      async function checkFetchStatus() {
+        try {
+          const response = await fetch(`${config.apiBaseUrl || ""}/api/fetch-status`, {
+            headers: { Accept: "application/json" }
+          });
+          return await response.json();
+        } catch (e) {
+          return { error: e.message || String(e) };
+        }
+      }
+
+      async function triggerFetch(dryRun) {
+        const password = document.querySelector("#fetchPassword").value || "";
+        if (!password) {
+          document.querySelector("#fetchOutput").textContent = "请先输入管理员口令";
+          return;
+        }
+        document.querySelector("#fetchOutput").textContent = "执行中...";
+        try {
+          const response = await fetch(`${config.apiBaseUrl || ""}/api/fetch-results`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password, dryRun })
+          });
+          const body = await response.json();
+          document.querySelector("#fetchOutput").textContent = JSON.stringify(body, null, 2);
+        } catch (e) {
+          document.querySelector("#fetchOutput").textContent = "请求失败: " + (e.message || String(e));
+        }
+      }
+
+      document.querySelector("#fetchManual").addEventListener("click", () => triggerFetch(false));
+      document.querySelector("#fetchDryRun").addEventListener("click", () => triggerFetch(true));
+
+      checkFetchStatus().then((status) => {
+        document.querySelector("#fetchOutput").textContent = JSON.stringify(status, null, 2);
+      });
+    </script>
+  </body>
+</html>

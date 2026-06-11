@@ -1,0 +1,64 @@
+<svg width="1200" height="675" viewBox="0 0 1200 675" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">世界杯竞猜联赛数据与部署结构</title>
+  <desc id="desc">说明浏览器前端、Node API、本地存储、Supabase 和部署脚本之间的关系。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8FAFC"/>
+      <stop offset="1" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563EB"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="675" rx="32" fill="url(#bg)"/>
+  <text x="70" y="82" fill="#0F172A" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="40" font-weight="800">数据与部署结构</text>
+  <text x="72" y="122" fill="#475569" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="20">三种存储模式，覆盖本地演示、朋友共享和云端部署</text>
+
+  <g filter="url(#shadow)" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif">
+    <rect x="80" y="222" width="260" height="170" rx="24" fill="#FFFFFF"/>
+    <text x="210" y="278" fill="#0F172A" font-size="26" font-weight="800" text-anchor="middle">浏览器前端</text>
+    <text x="210" y="318" fill="#64748B" font-size="17" text-anchor="middle">index.html / app.js</text>
+    <text x="210" y="350" fill="#64748B" font-size="17" text-anchor="middle">竞猜、榜单、后台 UI</text>
+  </g>
+
+  <g filter="url(#shadow)" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif">
+    <rect x="470" y="192" width="260" height="120" rx="24" fill="#DBEAFE"/>
+    <text x="600" y="242" fill="#1E3A8A" font-size="25" font-weight="800" text-anchor="middle">local 模式</text>
+    <text x="600" y="278" fill="#1D4ED8" font-size="17" text-anchor="middle">localStorage 单机保存</text>
+
+    <rect x="470" y="372" width="260" height="120" rx="24" fill="#DCFCE7"/>
+    <text x="600" y="422" fill="#14532D" font-size="25" font-weight="800" text-anchor="middle">api 模式</text>
+    <text x="600" y="458" fill="#15803D" font-size="17" text-anchor="middle">server.js 同源接口</text>
+  </g>
+
+  <g filter="url(#shadow)" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif">
+    <rect x="840" y="132" width="280" height="130" rx="24" fill="#FFFFFF"/>
+    <text x="980" y="184" fill="#0F172A" font-size="25" font-weight="800" text-anchor="middle">storage/app-state.json</text>
+    <text x="980" y="220" fill="#64748B" font-size="17" text-anchor="middle">服务器文件存储</text>
+
+    <rect x="840" y="326" width="280" height="130" rx="24" fill="#FFFFFF"/>
+    <text x="980" y="378" fill="#0F172A" font-size="25" font-weight="800" text-anchor="middle">Supabase</text>
+    <text x="980" y="414" fill="#64748B" font-size="17" text-anchor="middle">云端同步和静态部署</text>
+
+    <rect x="840" y="520" width="280" height="82" rx="22" fill="#0F172A"/>
+    <text x="980" y="568" fill="#F8FAFC" font-size="22" font-weight="800" text-anchor="middle">Vercel / 轻量服务器</text>
+  </g>
+
+  <path d="M340 282 C400 250 415 250 470 250" stroke="#2563EB" stroke-width="5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M340 332 C400 408 415 432 470 432" stroke="#2563EB" stroke-width="5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M730 432 C790 360 790 210 840 196" stroke="#2563EB" stroke-width="5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M730 250 C790 300 790 384 840 390" stroke="#2563EB" stroke-width="5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M980 456 L980 520" stroke="#2563EB" stroke-width="5" fill="none" marker-end="url(#arrow)"/>
+
+  <g font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="16" font-weight="800">
+    <rect x="382" y="224" width="82" height="30" rx="15" fill="#EFF6FF"/>
+    <text x="423" y="245" fill="#1D4ED8" text-anchor="middle">演示</text>
+    <rect x="380" y="412" width="86" height="30" rx="15" fill="#ECFDF5"/>
+    <text x="423" y="433" fill="#15803D" text-anchor="middle">共享</text>
+    <rect x="762" y="330" width="82" height="30" rx="15" fill="#F8FAFC"/>
+    <text x="803" y="351" fill="#2563EB" text-anchor="middle">同步</text>
+  </g>
+</svg>

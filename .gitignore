@@ -1,0 +1,5 @@
+node_modules/
+storage/
+*.log
+.env
+worldcup-deploy.zip

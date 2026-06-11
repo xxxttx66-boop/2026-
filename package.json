@@ -1,0 +1,11 @@
+{
+  "name": "world-cup-three-player-league",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "check": "node --check app.js && node --check server.js",
+    "package": "powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1"
+  }
+}
